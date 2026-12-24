@@ -129,7 +129,7 @@ class MenuLinkExperimentForm extends ContentEntityForm {
   public function validateForm(array &$form, FormStateInterface $form_state) {
     parent::validateForm($form, $form_state);
 
-    $plugin_id = trim((string) $form_state->getValue(['menu_link_plugin_id', 0, 'value']));
+    $plugin_id = trim((string) $form_state->getValue(['menu_link_plugin_id', 0, 'value']), " \n\r\t\v\0");
     if ($plugin_id === '') {
       $form_state->setErrorByName('menu_link_plugin_id', $this->t('Menu link is required.'));
       return;
@@ -171,7 +171,7 @@ class MenuLinkExperimentForm extends ContentEntityForm {
 
     $entity = $this->entity;
     assert($entity instanceof MenuLinkExperiment);
-    $new_plugin_id = trim((string) $form_state->getValue(['menu_link_plugin_id', 0, 'value']));
+    $new_plugin_id = trim((string) $form_state->getValue(['menu_link_plugin_id', 0, 'value']), " \n\r\t\v\0");
 
     $this->pendingPurgeRlExperimentId = NULL;
     $this->pendingInvalidateOldPluginId = NULL;

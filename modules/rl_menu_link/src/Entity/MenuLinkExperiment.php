@@ -145,7 +145,7 @@ class MenuLinkExperiment extends ContentEntityBase implements VariantExperimentI
    */
   public function preSave(EntityStorageInterface $storage) {
     parent::preSave($storage);
-    $plugin_id = trim($this->getMenuLinkPluginId());
+    $plugin_id = trim($this->getMenuLinkPluginId(), " \n\r\t\v\0");
     $this->set('menu_link_plugin_id', $plugin_id);
     // Recompute the lookup hash from the normalized plugin ID and current
     // langcode. This is what backs the UNIQUE index and the runtime
@@ -166,7 +166,7 @@ class MenuLinkExperiment extends ContentEntityBase implements VariantExperimentI
    * Set the menu link plugin ID.
    */
   public function setMenuLinkPluginId(string $plugin_id): static {
-    $this->set('menu_link_plugin_id', trim($plugin_id));
+    $this->set('menu_link_plugin_id', trim($plugin_id, " \n\r\t\v\0"));
     return $this;
   }
 
@@ -207,7 +207,7 @@ class MenuLinkExperiment extends ContentEntityBase implements VariantExperimentI
    * Build a deterministic RL experiment ID from a plugin ID and langcode.
    */
   public static function buildRlExperimentId(string $plugin_id, string $langcode = LanguageInterface::LANGCODE_NOT_SPECIFIED): string {
-    $key = trim($plugin_id) . '|' . $langcode;
+    $key = trim($plugin_id, " \n\r\t\v\0") . '|' . $langcode;
     return self::buildVariantExperimentId('rl_menu_link', $key);
   }
 
@@ -220,7 +220,7 @@ class MenuLinkExperiment extends ContentEntityBase implements VariantExperimentI
    * Redirect::generateHash() pattern.
    */
   public static function computeLookupHash(string $plugin_id, string $langcode = LanguageInterface::LANGCODE_NOT_SPECIFIED): string {
-    return Crypt::hashBase64(trim($plugin_id) . '|' . $langcode);
+    return Crypt::hashBase64(trim($plugin_id, " \n\r\t\v\0") . '|' . $langcode);
   }
 
 }

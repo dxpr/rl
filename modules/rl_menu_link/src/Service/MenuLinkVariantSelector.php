@@ -73,7 +73,7 @@ class MenuLinkVariantSelector extends VariantSelectorBase {
    */
   public function selectForPluginId(string $plugin_id): ?array {
     $langcode = $this->languageManager->getCurrentLanguage(LanguageInterface::TYPE_INTERFACE)->getId();
-    return $this->selectForTarget(trim($plugin_id), $langcode);
+    return $this->selectForTarget(trim($plugin_id, " \n\r\t\v\0"), $langcode);
   }
 
 }

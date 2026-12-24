@@ -2,51 +2,70 @@
 
 declare(strict_types=1);
 
-namespace Drupal\rl\Drush\Commands;
+namespace Drupal\rl\Command;
 
 use Drupal\Core\Extension\ModuleExtensionList;
-use Drush\Attributes as CLI;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Drush command for AI coding assistant setup.
+ * Installs AI skill files to the project root.
+ *
+ * Installs the parent rl module's skill files plus the skill files of any
+ * enabled rl_* submodule (rl_page_title, rl_menu_link, etc.). Each
+ * submodule ships its own SKILL.md inside its own module directory; this
+ * command discovers them via the module extension list and copies them
+ * to the project root so AI assistants can discover the full command
+ * surface in one shot.
  */
-final class RlSetupCommands extends RlCommandsBase {
+#[AsCommand(
+  name: 'rl:setup-ai',
+  description: '[YAML] Installs RL AI skill files (parent module + all enabled rl_* submodules) so coding assistants can discover rl:* commands and A/B testing workflows.',
+  aliases: ['rl-sa'],
+)]
+class RlSetupAiCommand extends RlCommandBase {
 
   /**
-   * Constructs RlSetupCommands.
+   * Constructs the command.
    */
   public function __construct(
+    #[Autowire(service: 'extension.list.module')]
     protected readonly ModuleExtensionList $moduleExtensionList,
   ) {
     parent::__construct();
   }
 
   /**
-   * Installs AI skill files to the project root.
-   *
-   * Installs the parent rl module's skill files plus the skill files of any
-   * enabled rl_* submodule (rl_page_title, rl_menu_link, etc.). Each
-   * submodule ships its own SKILL.md inside its own module directory; this
-   * command discovers them via the module extension list and copies them
-   * to the project root so AI assistants can discover the full command
-   * surface in one shot.
+   * {@inheritdoc}
    */
-  #[CLI\Command(name: 'rl:setup-ai', aliases: ['rl-sa'])]
-  #[CLI\Help(description: '[YAML] Installs RL AI skill files (parent module + all enabled rl_* submodules) so coding assistants can discover rl:* commands and A/B testing workflows.')]
-  #[CLI\Option(name: 'host', description: 'Target: claude, agents, or all (default: all)')]
-  #[CLI\Option(name: 'check', description: 'Check if installed files are up to date (no changes made)')]
-  #[CLI\Usage(name: 'drush rl:setup-ai', description: 'Install for all AI tools (parent + submodules)')]
-  #[CLI\Usage(name: 'drush rl:setup-ai --check', description: 'Check if skill files are up to date')]
-  #[CLI\Usage(name: 'drush rl-sa --host=claude', description: 'Install for Claude Code only')]
-  #[CLI\Usage(name: 'drush rl-sa --host=agents', description: 'Install for Codex/Gemini/Copilot/Cursor')]
-  public function setupAi(
-    array $options = [
-      'host' => 'all',
-      'check' => FALSE,
-    ],
-  ): string {
+  protected function configure(): void {
+    $this->addOption('host', NULL, InputOption::VALUE_REQUIRED, 'Target: claude, agents, or all (default: all)', 'all')
+      ->addOption('check', NULL, InputOption::VALUE_NONE, 'Check if installed files are up to date (no changes made)')
+      ->addExamples([
+        'rl:setup-ai' => 'Install for all AI tools (parent + submodules)',
+        'rl:setup-ai --check' => 'Check if skill files are up to date',
+        'rl-sa --host=claude' => 'Install for Claude Code only',
+        'rl-sa --host=agents' => 'Install for Codex/Gemini/Copilot/Cursor',
+      ]);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function execute(InputInterface $input, OutputInterface $output): int {
+    $output->writeln($this->setupAi($input));
+    return self::SUCCESS;
+  }
+
+  /**
+   * Installs or checks the skill files and returns the YAML response.
+   */
+  protected function setupAi(InputInterface $input): string {
     $projectRoot = $this->getProjectRoot();
-    $host = $options['host'] ?? 'all';
+    $host = (string) ($input->getOption('host') ?? 'all');
 
     if ($projectRoot === NULL) {
       return $this->error('Could not determine project root (no composer.json found).');
@@ -62,7 +81,7 @@ final class RlSetupCommands extends RlCommandsBase {
       return $this->error('Could not locate rl module path.');
     }
 
-    if ($options['check']) {
+    if ($input->getOption('check')) {
       return $this->checkSkillFiles($modules, $projectRoot, $host);
     }
 
@@ -124,7 +143,8 @@ final class RlSetupCommands extends RlCommandsBase {
       if (!$relativePath) {
         continue;
       }
-      $absolutePath = DRUPAL_ROOT . '/' . $relativePath;
+      // @phpstan-ignore-next-line
+      $absolutePath = \Drupal::root() . '/' . $relativePath;
       // Only include modules that actually ship a SKILL.md.
       $skill = $absolutePath . '/.claude/skills/' . $name . '/SKILL.md';
       $agents = $absolutePath . '/.agents/skills/' . $name . '/SKILL.md';

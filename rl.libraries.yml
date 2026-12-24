@@ -32,6 +32,7 @@ plotly:
     js/rl-plotly-charts.js: {}
   dependencies:
     - core/drupal
+    - core/jquery
     - core/drupalSettings
     - core/once
     - rl/experiment-highlight

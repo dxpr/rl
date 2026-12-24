@@ -49,7 +49,7 @@ final class ExperimentsFilterForm extends FormBase {
     $query = $request->query->all();
     $filters = [];
     foreach (self::FILTER_KEYS as $key) {
-      $filters[$key] = isset($query[$key]) && is_string($query[$key]) ? trim($query[$key]) : '';
+      $filters[$key] = isset($query[$key]) && is_string($query[$key]) ? trim($query[$key], " \n\r\t\v\0") : '';
     }
     if (!in_array($filters['activity'], ['active', 'idle'], TRUE)) {
       $filters['activity'] = '';
@@ -131,7 +131,7 @@ final class ExperimentsFilterForm extends FormBase {
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $query = [];
     foreach (self::FILTER_KEYS as $key) {
-      $value = trim((string) $form_state->getValue($key));
+      $value = trim((string) $form_state->getValue($key), " \n\r\t\v\0");
       if ($value !== '') {
         $query[$key] = $value;
       }
