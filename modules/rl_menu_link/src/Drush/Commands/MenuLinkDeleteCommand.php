@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\rl_menu_link\Drush\Commands;
 
+use Drupal\Core\DependencyInjection\AutowireTrait;
 use Drupal\rl_menu_link\Command\MenuLinkDeleteCommand as BaseMenuLinkDeleteCommand;
-use Drush\Commands\AutowireTrait;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 /**

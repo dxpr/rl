@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\rl_page_title\Drush\Commands;
 
+use Drupal\Core\DependencyInjection\AutowireTrait;
 use Drupal\rl_page_title\Command\PageTitleCreateCommand as BasePageTitleCreateCommand;
-use Drush\Commands\AutowireTrait;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 /**

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\rl\Drush\Commands;
 
+use Drupal\Core\DependencyInjection\AutowireTrait;
 use Drupal\rl\Command\RlExperimentCreateCommand as BaseRlExperimentCreateCommand;
-use Drush\Commands\AutowireTrait;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
