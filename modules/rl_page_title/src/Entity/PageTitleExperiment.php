@@ -183,7 +183,7 @@ class PageTitleExperiment extends ContentEntityBase implements VariantExperiment
    * lookup matches save-time storage exactly.
    */
   public static function normalizePath(string $path): string {
-    $path = trim($path);
+    $path = trim($path, " \n\r\t\v\0");
     if ($path === '' || $path === '/') {
       return '/';
     }

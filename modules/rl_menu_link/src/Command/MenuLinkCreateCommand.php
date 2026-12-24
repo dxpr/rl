@@ -64,7 +64,7 @@ class MenuLinkCreateCommand extends MenuLinkCommandBase {
       return $this->error('At least one variant is required.', ['Use --variants="Alt 1,Alt 2" or --variants=Alt1 --variants=Alt2']);
     }
 
-    $pluginId = trim($pluginId);
+    $pluginId = trim($pluginId, " \n\r\t\v\0");
     if (!$this->menuLinkManager->hasDefinition($pluginId)) {
       return $this->error(sprintf('No menu link plugin "%s" is registered.', $pluginId));
     }

@@ -27,7 +27,7 @@ final class VariantParser {
     $lines = preg_split('/\r\n|\r|\n/', $raw);
     $cleaned = [];
     foreach ($lines as $line) {
-      $line = trim($line);
+      $line = trim($line, " \n\r\t\v\0");
       if ($line !== '') {
         $cleaned[] = $line;
       }

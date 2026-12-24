@@ -148,7 +148,7 @@ class PageTitleExperimentForm extends ContentEntityForm {
   public function validateForm(array &$form, FormStateInterface $form_state) {
     parent::validateForm($form, $form_state);
 
-    $raw_path = trim((string) $form_state->getValue(['path', 0, 'value']));
+    $raw_path = trim((string) $form_state->getValue(['path', 0, 'value']), " \n\r\t\v\0");
     if ($raw_path === '') {
       $form_state->setErrorByName('path', $this->t('Please enter the page URL or path you want to test.'));
       return;

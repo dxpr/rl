@@ -334,7 +334,7 @@ class EndpointChecker {
       return $result;
     }
 
-    $body = trim((string) $response->getBody());
+    $body = trim((string) $response->getBody(), " \n\r\t\v\0");
     if ($body !== 'pong') {
       $result = [
         'status' => self::STATUS_BODY_MISMATCH,
