@@ -37,7 +37,7 @@ if [ ! -L "web/modules/contrib/rl" ]; then
 fi
 
 # Install PHPStan extensions for Drupal 11 and Drush for command analysis
-composer require --dev phpstan/phpstan mglaman/phpstan-drupal phpstan/phpstan-deprecation-rules drush/drush --with-all-dependencies --no-interaction
+composer require --dev phpstan/phpstan mglaman/phpstan-drupal phpstan/phpstan-deprecation-rules 'drush/drush:^13.8' --with-all-dependencies --no-interaction
 
 # Run phpstan
 ./vendor/bin/phpstan analyse --memory-limit=-1 -c phpstan.neon 
