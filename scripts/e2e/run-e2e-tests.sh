@@ -36,7 +36,7 @@ mkdir -p web/modules/contrib
 ln -s "$MODULE_DIR" web/modules/contrib/rl
 
 # Install Drush.
-composer require drush/drush --quiet
+composer require 'drush/drush:^13.8' --quiet
 
 # Install Drupal with SQLite.
 ./vendor/bin/drush site:install standard \
